@@ -17,8 +17,8 @@ repayment history + binary default target) is modelled on:
     Dataset: UCI "Default of Credit Card Clients"
     https://archive.ics.uci.edu/dataset/350/default+of+credit+card+clients
 
-The BNPL-specific fields (instalments, order value, app usage, merchant
-category) and the generating rules below are our own assumptions, written
+The BNPL-specific fields (provider, instalments, order value, app usage,
+merchant category) and the generating rules below are our own assumptions, written
 with GenAI assistance (see the AI usage disclosure in the report). The
 target late-payment rate (~22%) is a modelling choice so that F1 and
 ROC-AUC are meaningful on an imbalanced target; it is not an official
@@ -42,18 +42,45 @@ TARGET_RATE = 0.22
 OUT_PATH = Path(__file__).resolve().parents[1] / "data" / "raw" / "bnpl_simulated.csv"
 
 
+# Malaysian BNPL providers: (instalment options, probabilities). Shares and plan
+# mixes are our own assumptions, not market data: Atome is mainly pay-in-3,
+# Grab PayLater mainly pay-in-4, SPayLater also offers longer monthly plans.
+PROVIDERS = {
+    "SPayLater": ([3, 6, 12], [0.45, 0.35, 0.20]),
+    "Atome": ([3, 6, 12], [0.80, 0.15, 0.05]),
+    "Grab PayLater": ([4, 6, 12], [0.85, 0.10, 0.05]),
+    "Others": ([3, 4, 6, 9, 12], [0.25, 0.30, 0.25, 0.12, 0.08]),
+}
+PROVIDER_SHARE = [0.40, 0.25, 0.20, 0.15]
+
+# Employment mix by age band, so students are mostly young.
+EMPLOYMENT = ["Full-time", "Part-time", "Self-employed", "Student", "Unemployed"]
+EMPLOYMENT_BY_AGE = [
+    (24, [0.25, 0.18, 0.04, 0.48, 0.05]),   # 18-24
+    (29, [0.62, 0.12, 0.12, 0.08, 0.06]),   # 25-29
+    (200, [0.64, 0.10, 0.20, 0.01, 0.05]),  # 30+
+]
+
+
 def sigmoid(x):
     return 1.0 / (1.0 + np.exp(-x))
+
+
+def simulate_employment(age, rng):
+    """Draw employment status from an age-dependent mix."""
+    employment = np.empty(len(age), dtype=object)
+    lower = 0
+    for upper, probs in EMPLOYMENT_BY_AGE:
+        mask = (age > lower) & (age <= upper)
+        employment[mask] = rng.choice(EMPLOYMENT, mask.sum(), p=probs)
+        lower = upper
+    return employment
 
 
 def simulate_features(n, rng):
     age = np.clip(rng.normal(32, 9, n), 18, 65).round().astype(int)
     gender = rng.choice(["Male", "Female"], n, p=[0.48, 0.52])
-    employment = rng.choice(
-        ["Full-time", "Part-time", "Self-employed", "Student", "Unemployed"],
-        n,
-        p=[0.50, 0.12, 0.15, 0.17, 0.06],
-    )
+    employment = simulate_employment(age, rng)
 
     # Monthly income (RM), depends on employment; log-normal for a right skew.
     base_income = {
@@ -85,7 +112,14 @@ def simulate_features(n, rng):
     order_value = np.array([cat_scale[m] for m in merchant]) * rng.lognormal(0, 0.5, n)
     order_value = order_value.round(0).clip(30, 6000)
 
-    instalments = rng.choice([3, 4, 6, 9, 12], n, p=[0.25, 0.30, 0.25, 0.12, 0.08])
+    # Providers approve orders only up to a spending limit tied to income.
+    order_value = np.minimum(order_value, (1.5 * income).round(0))
+
+    provider = rng.choice(list(PROVIDERS), n, p=PROVIDER_SHARE)
+    instalments = np.empty(n, dtype=int)
+    for name, (options, probs) in PROVIDERS.items():
+        mask = provider == name
+        instalments[mask] = rng.choice(options, mask.sum(), p=probs)
     instalment_amount = (order_value / instalments).round(2)
 
     payment_method = rng.choice(
@@ -96,7 +130,8 @@ def simulate_features(n, rng):
     app_usage_per_week = np.clip(rng.gamma(2.0, 2.0, n), 0, 30).round(1)
 
     # Existing monthly BNPL obligations vs income.
-    existing_payment = active_loans * rng.uniform(80, 250, n)
+    # Capped at half of income, so with the spending limit above the ratio stays <= 1.
+    existing_payment = np.minimum(active_loans * rng.uniform(80, 250, n), 0.5 * income)
     debt_to_income = ((existing_payment + instalment_amount) / income).round(3)
 
     return pd.DataFrame(
@@ -109,6 +144,7 @@ def simulate_features(n, rng):
             "prior_orders": prior_orders,
             "prior_late_payments": prior_late,
             "active_bnpl_loans": active_loans,
+            "bnpl_provider": provider,
             "merchant_category": merchant,
             "order_value": order_value,
             "num_instalments": instalments,
