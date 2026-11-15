@@ -1,0 +1,31 @@
+You are simulating realistic customers of a Buy-Now-Pay-Later (BNPL) app in Malaysia.
+For EACH profile below write ONE short message (1-2 sentences, max 35 words) the customer might type at checkout
+or to customer support. Make the emotional tone and financial situation reflect the profile: customers with many
+earlier late payments, many active plans or a heavy debt burden should sound stressed, hesitant or ask for
+flexibility or extensions; stable, low-debt customers should sound calm, confident or even cheerful. Include a mix
+of positive, neutral and anxious messages. Vary how messages start (don't begin most with "Hi" or "Hello"). Do NOT
+mention the payment method or the exact number of instalments, do NOT state profile numbers, and do NOT say they
+will pay late or on time.
+Return ONLY a JSON list: [{"customer_id": "<id string>", "note": "<text>"}, ...]
+
+Profiles:
+id=C01179; age 35; Part-time; income low; 0 active BNPL plans; debt burden low; 1 of 3 earlier orders paid late; buying Fashion for RM342 over 6 instalments via Debit card
+id=C00866; age 39; Full-time; income middle; 0 active BNPL plans; debt burden low; 1 of 9 earlier orders paid late; buying Groceries for RM119 over 6 instalments via Credit card
+id=C00102; age 44; Full-time; income high; 2 active BNPL plans; debt burden low; 0 of 5 earlier orders paid late; buying Fashion for RM153 over 6 instalments via E-wallet
+id=C00440; age 36; Full-time; income middle; 2 active BNPL plans; debt burden low; 4 of 12 earlier orders paid late; buying Fashion for RM264 over 12 instalments via Bank transfer
+id=C00059; age 24; Student; income low; 0 active BNPL plans; debt burden moderate; 2 of 9 earlier orders paid late; buying Electronics for RM948 over 4 instalments via Credit card
+id=C01121; age 36; Full-time; income middle; 2 active BNPL plans; debt burden low; 5 of 10 earlier orders paid late; buying Home for RM812 over 6 instalments via Bank transfer
+id=C00324; age 39; Part-time; income low; 2 active BNPL plans; debt burden moderate; 1 of 10 earlier orders paid late; buying Fashion for RM93 over 6 instalments via E-wallet
+id=C00975; age 23; Self-employed; income middle; 2 active BNPL plans; debt burden low; 0 of 8 earlier orders paid late; buying Fashion for RM152 over 3 instalments via Credit card
+id=C00412; age 18; Full-time; income middle; 0 active BNPL plans; debt burden low; 0 of 7 earlier orders paid late; buying Beauty for RM136 over 9 instalments via E-wallet
+id=C00856; age 32; Self-employed; income middle; 0 active BNPL plans; debt burden low; 0 of 4 earlier orders paid late; buying Groceries for RM107 over 4 instalments via Credit card
+id=C00821; age 28; Full-time; income middle; 1 active BNPL plans; debt burden low; 4 of 10 earlier orders paid late; buying Fashion for RM95 over 6 instalments via Bank transfer
+id=C00045; age 33; Part-time; income low; 2 active BNPL plans; debt burden moderate; 3 of 6 earlier orders paid late; buying Travel for RM917 over 6 instalments via Debit card
+id=C00050; age 33; Full-time; income high; 2 active BNPL plans; debt burden low; 5 of 9 earlier orders paid late; buying Home for RM932 over 4 instalments via E-wallet
+id=C00850; age 41; Self-employed; income middle; 2 active BNPL plans; debt burden moderate; 1 of 13 earlier orders paid late; buying Travel for RM1654 over 3 instalments via Credit card
+id=C00241; age 24; Full-time; income middle; 3 active BNPL plans; debt burden moderate; 4 of 12 earlier orders paid late; buying Groceries for RM152 over 4 instalments via Bank transfer
+id=C00171; age 26; Part-time; income middle; 0 active BNPL plans; debt burden moderate; 2 of 10 earlier orders paid late; buying Travel for RM2626 over 3 instalments via E-wallet
+id=C00524; age 30; Student; income low; 1 active BNPL plans; debt burden moderate; 3 of 6 earlier orders paid late; buying Fashion for RM83 over 9 instalments via E-wallet
+id=C00766; age 18; Student; income low; 1 active BNPL plans; debt burden moderate; 0 of 7 earlier orders paid late; buying Groceries for RM99 over 3 instalments via Debit card
+id=C00839; age 49; Self-employed; income middle; 0 active BNPL plans; debt burden low; 1 of 7 earlier orders paid late; buying Home for RM1638 over 6 instalments via E-wallet
+id=C00424; age 19; Full-time; income middle; 2 active BNPL plans; debt burden low; 6 of 10 earlier orders paid late; buying Beauty for RM98 over 4 instalments via Debit card
