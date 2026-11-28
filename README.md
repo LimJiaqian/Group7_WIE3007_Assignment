@@ -14,7 +14,8 @@ WIE3007 Data Mining and Warehousing group project (UM, 2026/27 Sem 1). An AI-enh
 ├── notebooks/        # Jupyter notebook(s), one section per member
 ├── src/              # helper scripts (data simulation, evaluation functions)
 ├── report/           # final report, slides, AI usage log
-├── requirements.txt
+├── requirements.txt       # everything needed for the notebooks and models
+├── requirements-llm.txt   # extra libraries for re-running the LLM step only
 └── README.md
 ```
 
@@ -89,4 +90,10 @@ Do not push directly to `main`.
 python -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
+```
+
+The LLM features are already saved in `data/processed/bnpl_with_text_features.csv`, so most members do not need the LLM libraries. To re-run the LLM step (`src/llm_features.py`), install the extra libraries (about 2 GB) instead:
+
+```bash
+pip install -r requirements-llm.txt
 ```

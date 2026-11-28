@@ -1,0 +1,6 @@
+# Only needed to re-run the LLM step (src/llm_features.py), about a 2 GB install.
+# Everything else in the project only needs requirements.txt.
+-r requirements.txt
+transformers
+torch
+accelerate

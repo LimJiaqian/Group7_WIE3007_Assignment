@@ -7,6 +7,3 @@ seaborn
 jupyter
 ipykernel
 python-dotenv
-transformers
-torch
-accelerate
