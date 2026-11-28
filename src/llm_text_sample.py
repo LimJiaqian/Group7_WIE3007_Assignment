@@ -15,7 +15,8 @@ earlier late payments, many active plans or a heavy debt burden should sound str
 flexibility or extensions; stable, low-debt customers should sound calm, confident or even cheerful. Include a mix
 of positive, neutral and anxious messages. Vary how messages start (don't begin most with "Hi" or "Hello"). Do NOT
 mention the payment method or the exact number of instalments, do NOT state profile numbers, and do NOT say they
-will pay late or on time.
+will pay late or on time. Every customer has ordered before, so never claim to be a first-time user. You may occasionally mention the BNPL provider
+by name (SPayLater, Atome, Grab PayLater) when natural, but most messages should not.
 Return ONLY a JSON list: [{{"customer_id": "<id string>", "note": "<text>"}}, ...]
 
 Profiles:
@@ -36,7 +37,7 @@ def profile_line(r):
     return (f"id={r.customer_id}; age {int(r.age)}; {r.employment_status}; income {income_band(r.monthly_income)}; "
             f"{int(r.active_bnpl_loans)} active BNPL plans; debt burden {dti_band(r.debt_to_income)}; {hist}; "
             f"buying {r.merchant_category} for RM{r.order_value:.0f} over {int(r.num_instalments)} instalments "
-            f"via {r.payment_method}")
+            f"via {r.payment_method} on {r.bnpl_provider}")
 
 
 def call_llm(prompt):

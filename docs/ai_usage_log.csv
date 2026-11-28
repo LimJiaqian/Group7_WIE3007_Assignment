@@ -1,0 +1,50 @@
+timestamp,member,tool,model,purpose,prompt_chars,prompt,output_preview
+2026-11-23T14:30:24,B,Hugging Face transformers (local),Qwen/Qwen2.5-1.5B-Instruct,Generate customer_note text,888,"Write ONE short message (1-2 sentences, max 35 words) that this customer might type at checkout or to customer support.
+
+Customer: age {age}, {employment}, buying {item}.
+Tone: {tone}.
+{provider_rule}
+
+Examples of the style for this tone (write something different, do not copy):
+{examples}
+
+Rules:
+- The message must be about this purchase or about repaying in instalments, written at checkout or to support.
+- Make the tone clear but natural. Casual wording, a few Manglish or small typos are fine.
+- Do NOT use emojis. Do NOT end with ""Thanks"" every time.
+- Do NOT mention delivery, shipping, or an order that has already arrived.
+- Do NOT mention payment method or number of instalments. Do NOT give any numbers about their finances.
+- Do NOT say they will pay late, early, now, or on time. Do NOT say it is their first time.
+- Output ONLY the message text, no quotes, no explanation.",1181 rows processed
+2026-11-23T14:33:15,B,Hugging Face transformers (local),Qwen/Qwen2.5-1.5B-Instruct + cardiffnlp/twitter-roberta-base-sentiment-latest,Extract sentiment / risk category / financial stress,324,"Customer message: ""{note}""
+
+Based ONLY on this message, answer in exactly this format and nothing else:
+risk: <Low|Medium|High>
+stress: <yes|no>
+
+risk = how likely this customer seems to struggle to repay a Buy-Now-Pay-Later instalment.
+stress = yes if the message hints at money pressure, tight cash flow or juggling debts.",1200 rows processed
+2026-11-23T14:38:01,B,Hugging Face transformers (local),Qwen/Qwen2.5-1.5B-Instruct + cardiffnlp/twitter-roberta-base-sentiment-latest,Extract sentiment / risk category / financial stress,898,"Classify this Buy-Now-Pay-Later customer message.
+
+Rules:
+- risk High: asks for an extension or flexibility, says the budget is tight, stretched or struggling, is worried about money, or cannot afford it.
+- risk Low: sounds happy, relaxed or confident, with nothing about money trouble.
+- risk Medium: a neutral, practical question with no clear money worry and no clear confidence.
+- stress yes: the message shows money pressure, as in High. Otherwise no.
+
+Examples:
+Message: ""Honestly, my budget is already stretched. Is there any way to get a bit more breathing room?""
+risk: High
+stress: yes
+
+Message: ""Really happy with this one, been eyeing it for weeks. Checkout was smooth!""
+risk: Low
+stress: no
+
+Message: ""Can you explain how the reminders work before I confirm?""
+risk: Medium
+stress: no
+
+Answer for the message below in exactly the same format (two lines, nothing else).
+Message: ""{note}""
+",1200 rows processed
