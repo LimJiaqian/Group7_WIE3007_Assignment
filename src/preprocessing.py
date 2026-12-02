@@ -7,6 +7,7 @@ Usage:
 
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import StandardScaler
@@ -24,6 +25,15 @@ NUMERIC_COLS = [
     "prior_late_payments", "active_bnpl_loans", "order_value", "num_instalments",
     "instalment_amount", "app_usage_per_week", "debt_to_income", "sentiment_score",
 ]
+
+# Strongly right-skewed in EDA -> log1p before scaling.
+# debt_to_income is not included: its values are below 1, so log1p barely
+# changes it (skew 2.03 -> 1.68). monthly_income is only mildly skewed (0.73).
+SKEWED_COLS = ["order_value", "instalment_amount"]
+
+# Highly correlated in EDA: instalment_amount ~ order_value (0.90),
+# financial_stress ~ risk_category. Drop one of each pair for Logistic Regression.
+CORRELATED_DROP = ["instalment_amount", "financial_stress"]
 
 
 def load_data(path=DATA_PATH):
@@ -56,15 +66,29 @@ def encode_features(df):
     return df
 
 
-def load_and_split(path=DATA_PATH, test_size=0.2, random_state=42):
+def load_and_split(path=DATA_PATH, log_skewed=True, drop_correlated=False,
+                   test_size=0.2, random_state=42):
     """Return X_train, X_test, y_train, y_test ready for modelling.
 
     Stratified 80/20 split on late_payment. StandardScaler is fitted on the
     training set only, then applied to the test set (no data leakage).
+
+    log_skewed:      apply log1p to SKEWED_COLS before scaling (default True).
+    drop_correlated: drop CORRELATED_DROP; use True for Logistic Regression.
     """
     df = encode_features(load_data(path))
+
+    if log_skewed:
+        # Row-by-row transform, nothing is learned, so safe before the split
+        df[SKEWED_COLS] = np.log1p(df[SKEWED_COLS])
+
     X = df.drop(columns=TARGET)
     y = df[TARGET]
+
+    numeric_cols = NUMERIC_COLS
+    if drop_correlated:
+        X = X.drop(columns=CORRELATED_DROP)
+        numeric_cols = [c for c in NUMERIC_COLS if c not in CORRELATED_DROP]
 
     X_train, X_test, y_train, y_test = train_test_split(
         X, y, test_size=test_size, stratify=y, random_state=random_state
@@ -73,8 +97,8 @@ def load_and_split(path=DATA_PATH, test_size=0.2, random_state=42):
     scaler = StandardScaler()
     X_train = X_train.copy()
     X_test = X_test.copy()
-    X_train[NUMERIC_COLS] = scaler.fit_transform(X_train[NUMERIC_COLS])
-    X_test[NUMERIC_COLS] = scaler.transform(X_test[NUMERIC_COLS])
+    X_train[numeric_cols] = scaler.fit_transform(X_train[numeric_cols])
+    X_test[numeric_cols] = scaler.transform(X_test[numeric_cols])
 
     return X_train, X_test, y_train, y_test
 
@@ -85,3 +109,11 @@ if __name__ == "__main__":
     print(f"Late-payment rate  train: {y_train.mean():.3f}  test: {y_test.mean():.3f}")
     print("Scaled train means (should be ~0):")
     print(X_train[NUMERIC_COLS].mean().round(3).to_string())
+
+    raw = load_data()
+    print("\nSkewness before -> after log1p:")
+    for c in SKEWED_COLS:
+        print(f"  {c:18s} {raw[c].skew():6.2f} -> {np.log1p(raw[c]).skew():6.2f}")
+
+    X_train_lr, X_test_lr, _, _ = load_and_split(drop_correlated=True)
+    print("\ndrop_correlated=True ->", X_train_lr.shape, X_test_lr.shape)
