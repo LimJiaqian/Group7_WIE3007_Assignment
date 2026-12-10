@@ -24,6 +24,7 @@ NUMERIC_COLS = [
     "age", "monthly_income", "account_age_months", "prior_orders",
     "prior_late_payments", "active_bnpl_loans", "order_value", "num_instalments",
     "instalment_amount", "app_usage_per_week", "debt_to_income", "sentiment_score",
+    "late_ratio",
 ]
 
 # Strongly right-skewed in EDA -> log1p before scaling.
@@ -47,6 +48,19 @@ def load_data(path=DATA_PATH):
         raise ValueError("Duplicate customer_id values found")
 
     return df.drop(columns=DROP_COLS)
+
+
+def add_features(df):
+    """Add engineered features.
+
+    late_ratio: share of the customer's earlier BNPL orders that were paid late
+    (prior_late_payments / prior_orders), a standard credit-risk ratio. It is
+    computed row by row (nothing is learned), so it is safe before the split.
+    Note: the data simulation uses this ratio when generating late_payment.
+    """
+    df = df.copy()
+    df["late_ratio"] = df["prior_late_payments"] / df["prior_orders"].clip(lower=1)
+    return df
 
 
 def encode_features(df):
@@ -76,7 +90,7 @@ def load_and_split(path=DATA_PATH, log_skewed=True, drop_correlated=False,
     log_skewed:      apply log1p to SKEWED_COLS before scaling (default True).
     drop_correlated: drop CORRELATED_DROP; use True for Logistic Regression.
     """
-    df = encode_features(load_data(path))
+    df = encode_features(add_features(load_data(path)))
 
     if log_skewed:
         # Row-by-row transform, nothing is learned, so safe before the split
