@@ -1,0 +1,4 @@
+model,accuracy,precision,recall,f1,roc_auc
+"LogReg (tuned, threshold 0.56)",0.796,0.529,0.679,0.595,0.823
+LogReg (tuned),0.754,0.464,0.736,0.569,0.823
+LogReg (baseline),0.738,0.438,0.66,0.526,0.805
