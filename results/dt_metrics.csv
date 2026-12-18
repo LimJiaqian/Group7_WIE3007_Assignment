@@ -1,0 +1,2 @@
+model,accuracy,precision,recall,f1,roc_auc
+Decision Tree (basic),0.717,0.326,0.264,0.292,0.555
