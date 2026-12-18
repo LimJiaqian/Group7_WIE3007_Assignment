@@ -1,0 +1,4 @@
+model,accuracy,precision,recall,f1,roc_auc
+"MLP (tuned, threshold 0.28)",0.804,0.545,0.679,0.605,0.816
+MLP (baseline),0.783,0.511,0.434,0.469,0.672
+MLP (tuned),0.817,0.737,0.264,0.389,0.816
