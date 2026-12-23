@@ -1,0 +1,7 @@
+family,f1_rank,member,model,accuracy,precision,recall,f1,roc_auc
+MLP,1,D,"MLP (tuned, threshold 0.28)",0.804,0.545,0.679,0.605,0.816
+Logistic Regression,2,D,"LogReg (tuned, threshold 0.56)",0.796,0.529,0.679,0.595,0.823
+XGBoost,3,C,XGBoost (tuned),0.762,0.476,0.736,0.578,0.804
+Decision Tree,4,A,Decision Tree (tuned),0.733,0.438,0.736,0.549,0.774
+Random Forest,5,B,Random Forest (tuned),0.75,0.456,0.679,0.545,0.798
+Always 'on time' (reference),6,-,Predict 0 for everyone,0.779,0.0,0.0,0.0,0.5
