@@ -1,0 +1,27 @@
+I am writing the results section of a university data mining project. Please summarise the model results below.
+
+Project: predict whether a Buy Now Pay Later (BNPL) customer will pay an instalment late. The dataset is simulated (1,200 customers, about 22% late payers). Models were trained on 960 customers and tested on the same 240 customers, so the scores are comparable. Features include customer details, repayment history, and three features extracted by an LLM from short customer notes (sentiment_score, risk_category, financial_stress).
+
+Test-set results for the final tuned version of each model:
+
+| Model | Accuracy | Precision | Recall | F1 | ROC-AUC |
+|---|---|---|---|---|---|
+| MLP (tuned, threshold 0.28) | 0.804 | 0.545 | 0.679 | 0.605 | 0.816 |
+| Logistic Regression (tuned, threshold 0.56) | 0.796 | 0.529 | 0.679 | 0.595 | 0.823 |
+| XGBoost (tuned) | 0.762 | 0.476 | 0.736 | 0.578 | 0.804 |
+| Decision Tree (tuned) | 0.733 | 0.438 | 0.736 | 0.549 | 0.774 |
+| Random Forest (tuned) | 0.750 | 0.456 | 0.679 | 0.545 | 0.798 |
+
+Extra findings:
+- Random Forest scored F1 0.574 and ROC-AUC 0.810 without the three LLM features, versus 0.545 and 0.798 with them. Logistic Regression also found the LLM features added little.
+- The notes were generated from the same numeric customer profile, so they add little new information.
+- The strongest predictor in the models was late_ratio (share of earlier orders paid late).
+
+Write a summary of about 200 words with these parts:
+1. Which model performed best and why (use F1 and ROC-AUC, not accuracy).
+2. The trade-off between precision and recall across the models.
+3. Whether the LLM features helped.
+4. One practical insight for a BNPL provider.
+5. One limitation of the results.
+
+Use only the numbers given above. Do not invent any other numbers.
