@@ -1,0 +1,7 @@
+On the shared test set of 240 customers, the tuned MLP (threshold 0.28) achieved the highest F1 score (0.605), making it the best model at its selected threshold, while the tuned Logistic Regression (threshold 0.56) recorded the highest ROC-AUC (0.823), showing the strongest overall ranking ability across thresholds. Both outperformed the tree-based models on both metrics.
+
+The results highlight a clear precision–recall trade-off. XGBoost and Decision Tree achieved the highest recall (0.736), catching more late payers, but at the cost of lower precision (0.476 and 0.438, respectively), resulting in more false positives. Conversely, MLP and Logistic Regression balanced higher precision (0.545 and 0.529) with lower recall (0.679), while Random Forest had 0.456 precision and 0.679 recall.
+
+The three LLM-extracted features (sentiment_score, risk_category, financial_stress) did not help performance. Random Forest performed worse with them (F1 0.545, ROC-AUC 0.798) than without them (F1 0.574, ROC-AUC 0.810), and Logistic Regression also saw little benefit. Because the notes were generated from the same numeric customer profiles, they added redundant rather than new information.
+
+Practically, since late_ratio (share of earlier orders paid late) was the strongest predictor, a BNPL provider should prioritise past repayment behaviour when flagging risk. However, a key limitation is that the dataset is simulated (1,200 customers), so real-world performance—especially with genuine customer notes—may differ.
