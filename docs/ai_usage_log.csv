@@ -1,4 +1,44 @@
 timestamp,member,tool,model,purpose,prompt_chars,prompt,output_preview
+2026-12-25T01:58:04,C,Claude Code,Claude Opus 5.6,Write the feature importance notebook and interpret its results,2065,"I am writing the feature importance section of a university data mining project. Please interpret the results below.
+
+Project: predict whether a Buy Now Pay Later (BNPL) customer will pay an instalment late. The dataset is simulated (1,200 customers, about 22% late payers). Five models were trained on 960 customers and tested on the same 240 customers.
+
+Method: permutation importance. Each feature is shuffled in the test set and the drop in ROC-AUC is measured. Values are averaged over the five models. Small values (below about 0.01) cannot be told apart from noise.
+
+Average drop in ROC-AUC, top 6 features:
+| Feature | Drop |
+|---|---|
+| late_ratio (share of earlier orders paid late) | 0.087 |
+| debt_to_income | 0.053 |
+| prior_late_payments | 0.022 |
+| monthly_income | 0.013 |
+| active_bnpl_loans | 0.005 |
+| num_instalments | 0.003 |
+
+Average drop when a whole theme is shuffled together:
+| Theme | Drop |
+|---|---|
+| Repayment history | 0.143 |
+| Affordability | 0.094 |
+| Customer profile | 0.004 |
+| Account and order type | 0.002 |
+| LLM text features | 0.001 |
+
+Logistic Regression coefficients: late_ratio 0.304, prior_late_payments 0.303, debt_to_income 0.239, account_age_months -0.161, monthly_income -0.152, active_bnpl_loans 0.131.
+
+Extra findings:
+- XGBoost's built-in gain ranks financial_stress (an LLM feature) first with 0.193 of total gain, but it is used in only 18 of the 460 trees, while late_ratio is used in 178.
+- Retraining without the three LLM features changes ROC-AUC by about 0.01 or less in every model.
+- The customer notes were generated from the same numeric profile, and the simulation uses late_ratio to generate the target.
+
+Write about 200 words covering:
+1. What drives late payment, and in which direction.
+2. Why XGBoost's gain and permutation importance disagree about financial_stress.
+3. Whether the LLM features helped, and why.
+4. One practical action for a BNPL provider.
+5. One limitation.
+
+Use only the numbers given above. Do not invent any other numbers. Do not claim that a feature causes late payment.",Repayment history matters most: shuffling it lowers ROC-AUC by 0.143 on average.
 2026-11-23T14:30:24,B,Hugging Face transformers (local),Qwen/Qwen2.5-1.5B-Instruct,Generate customer_note text,888,"Write ONE short message (1-2 sentences, max 35 words) that this customer might type at checkout or to customer support.
 
 Customer: age {age}, {employment}, buying {item}.
