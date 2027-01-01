@@ -9,11 +9,13 @@ WIE3007 Data Mining and Warehousing group project (UM, 2026/27 Sem 1). An AI-enh
 ```
 .
 ├── data/
-│   ├── raw/          # simulated numeric data + LLM-generated text (CSV)
-│   └── processed/    # cleaned, encoded, train/test split data
-├── notebooks/        # Jupyter notebook(s), one section per member
-├── src/              # helper scripts (data simulation, evaluation functions)
-├── report/           # final report, slides, AI usage log
+│   ├── raw/          # simulated numeric data (CSV)
+│   └── processed/    # customer notes and the full dataset with LLM features (CSV)
+├── notebooks/        # Jupyter notebooks (see "Notebook order" below)
+├── src/              # data simulation, LLM features, preprocessing, evaluation functions
+├── results/          # saved metrics, model comparison and feature importance (CSV)
+├── docs/             # LLM prompts and replies, AI usage log
+├── report/           # final report and slides
 ├── requirements.txt       # everything needed for the notebooks and models
 ├── requirements-llm.txt   # extra libraries for re-running the LLM step only
 └── README.md
@@ -23,10 +25,34 @@ WIE3007 Data Mining and Warehousing group project (UM, 2026/27 Sem 1). An AI-enh
 
 | Member | Data / Notebook | Model(s) |
 |---|---|---|
-| A | Repo setup, numeric data simulation | Decision Tree (baseline) |
-| B | LLM text generation, feature extraction | Random Forest |
-| C | EDA, cleaning, encoding, train/test split | XGBoost / Gradient Boosting, k-NN |
-| D | Shared evaluation functions | Logistic Regression, MLP |
+| A | Repo setup, numeric data simulation, business insights | Decision Tree (baseline) |
+| B | LLM text generation, feature extraction, LLM summary of results | Random Forest |
+| C | EDA, cleaning, encoding, train/test split, feature importance | XGBoost |
+| D | Shared evaluation functions, model comparison | Logistic Regression, MLP |
+
+## Notebook order
+
+1. `01_eda.ipynb`: explore the data
+2. `preprocessing.ipynb`: encoding, scaling and train/test split
+3. `02_decision_tree.ipynb`, `03_random_forest.ipynb`, `05_xgboost.ipynb`, `05_logreg.ipynb`, `06_mlp.ipynb`: one per model, in any order
+4. `06_model_comparison.ipynb`: compare the five models
+5. `07_feature_importance.ipynb`: what drives the predictions
+6. `08_llm_summary.ipynb`: LLM summary of the results, with number checks
+7. `09_business_insights.ipynb`: what a BNPL provider could do with the results
+
+## Results
+
+Final version of each model on the same 240 test customers (53 late payers), from [results/model_comparison.csv](results/model_comparison.csv):
+
+| Model | F1 | ROC-AUC |
+|---|---|---|
+| MLP | **0.605** | 0.816 |
+| Logistic Regression (recommended) | 0.595 | **0.823** |
+| XGBoost | 0.578 | 0.804 |
+| Decision Tree (baseline) | 0.549 | 0.774 |
+| Random Forest | 0.545 | 0.798 |
+
+We recommend Logistic Regression: it has the highest ROC-AUC, its F1 is within 0.01 of the MLP, and its coefficients can be explained. With only 53 late payers in the test set, the top models are not clearly separated.
 
 ## Dataset
 
@@ -72,7 +98,20 @@ No rows are copied from it. The BNPL-specific fields (provider, instalments, ord
 
 `late_payment` is drawn from a logistic model of the features plus random noise. Higher risk comes from a high share of earlier late payments, a high debt-to-income ratio, more active loans, more instalments, and being a student or unemployed. Lower risk comes from higher income, a longer account history, higher age, using a credit card, and more frequent app use. The noise means no model can reach a perfect score.
 
-The LLM-generated text column and the features extracted from it (for example sentiment and risk category) will be added later and documented here.
+### LLM features
+
+[src/llm_features.py](src/llm_features.py) uses local open-source models to write a short customer message from each profile, then extracts three features from it. The LLM never sees `late_payment`. The full dataset is saved to [data/processed/bnpl_with_text_features.csv](data/processed/bnpl_with_text_features.csv).
+
+| Column | Type | Meaning |
+|---|---|---|
+| `customer_note` | text | Short message written by Qwen2.5-1.5B-Instruct. Not a model feature. |
+| `sentiment_score` | numeric | How positive the note is, from -1 to 1 (RoBERTa sentiment model). |
+| `risk_category` | categorical | Low, Medium or High risk, judged by Qwen from the note only. |
+| `financial_stress` | binary | 1 if the note hints at money pressure, 0 if not, judged by Qwen from the note only. |
+
+### Engineered feature
+
+`late_ratio` = `prior_late_payments / prior_orders`, the share of earlier orders paid late. It is added in [src/preprocessing.py](src/preprocessing.py), not stored in the CSV. The simulation also uses this ratio to generate the target, so its importance is partly by design.
 
 ## Git workflow
 
