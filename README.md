@@ -16,6 +16,7 @@ WIE3007 Data Mining and Warehousing group project (UM, 2026/27 Sem 1). An AI-enh
 ├── results/          # saved metrics, model comparison and feature importance (CSV)
 ├── docs/             # LLM prompts and replies, AI usage log
 ├── report/           # final report and slides
+├── CONTRIBUTIONS.md       # who did what: commits, branches, pull requests
 ├── requirements.txt       # everything needed for the notebooks and models
 ├── requirements-llm.txt   # extra libraries for re-running the LLM step only
 └── README.md
@@ -33,12 +34,12 @@ WIE3007 Data Mining and Warehousing group project (UM, 2026/27 Sem 1). An AI-enh
 ## Notebook order
 
 1. `01_eda.ipynb`: explore the data
-2. `preprocessing.ipynb`: encoding, scaling and train/test split
-3. `02_decision_tree.ipynb`, `03_random_forest.ipynb`, `05_xgboost.ipynb`, `05_logreg.ipynb`, `06_mlp.ipynb`: one per model, in any order
-4. `06_model_comparison.ipynb`: compare the five models
-5. `07_feature_importance.ipynb`: what drives the predictions
-6. `08_llm_summary.ipynb`: LLM summary of the results, with number checks
-7. `09_business_insights.ipynb`: what a BNPL provider could do with the results
+2. `02_preprocessing.ipynb`: encoding, scaling and train/test split
+3. `03_decision_tree.ipynb`, `04_random_forest.ipynb`, `05_xgboost.ipynb`, `06_logreg.ipynb`, `07_mlp.ipynb`: one per model, in any order
+4. `08_model_comparison.ipynb`: compare the five models
+5. `09_feature_importance.ipynb`: what drives the predictions
+6. `10_llm_summary.ipynb`: LLM summary of the results, with number checks
+7. `11_business_insights.ipynb`: what a BNPL provider could do with the results
 
 ## Results
 
